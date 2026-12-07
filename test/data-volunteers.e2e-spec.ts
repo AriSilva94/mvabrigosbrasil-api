@@ -286,7 +286,7 @@ describe('Data domains E2E - volunteers (slice B)', () => {
     ).toBe(1);
   });
 
-  it('creates a public profile that can be listed and opened by its generated card slug without a token', async () => {
+  it('creates a public profile opened by its card slug, showing contacts only with a token', async () => {
     const list = await request(app.getHttpServer())
       .get('/api/v1/volunteers')
       .expect(200);
@@ -313,10 +313,20 @@ describe('Data domains E2E - volunteers (slice B)', () => {
       city: 'Porto Alegre',
       state: 'RS',
       profession: PROFILE_BODY.profissao,
-      phone: '51999991234',
-      email: EMAILS.volunteer,
       skills: PROFILE_BODY.descricao,
       source: 'new',
+    });
+    expect(detail.body).not.toHaveProperty('phone');
+    expect(detail.body).not.toHaveProperty('email');
+
+    const authenticatedDetail = await request(app.getHttpServer())
+      .get(`/api/v1/volunteers/${String(card?.slug)}`)
+      .set('Authorization', await auth(volunteerUserId, EMAILS.volunteer))
+      .expect(200);
+    expect(authenticatedDetail.body).toMatchObject({
+      id: createdVolunteerId,
+      phone: '51999991234',
+      email: EMAILS.volunteer,
     });
   });
 
