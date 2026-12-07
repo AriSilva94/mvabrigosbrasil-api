@@ -52,7 +52,7 @@ export class VolunteersController {
 
   @Get(':slug')
   @Public()
-  getPublic(@Param('slug') slug: string) {
-    return this.service.getPublic(slug);
+  getPublic(@Param('slug') slug: string, @CurrentUser() claims?: Claims) {
+    return this.service.getPublic(slug, Boolean(claims));
   }
 }

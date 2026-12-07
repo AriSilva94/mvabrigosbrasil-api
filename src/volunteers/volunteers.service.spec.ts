@@ -370,7 +370,7 @@ describe('VolunteersService public data', () => {
       owner: { email: 'owner@example.com' },
     });
 
-    const result = await service.getPublic(' maria-silva ');
+    const result = await service.getPublic(' maria-silva ', true);
 
     expect(prisma.volunteer.findFirst).toHaveBeenCalledWith({
       where: {
@@ -388,6 +388,20 @@ describe('VolunteersService public data', () => {
       }),
     );
     expect(prisma.volunteer.findFirst).toHaveBeenCalledTimes(1);
+  });
+
+  it('omits phone and email for anonymous visitors', async () => {
+    prisma.volunteer.findFirst.mockResolvedValue({
+      ...volunteer,
+      slug: 'maria-silva',
+      telefone: '11999999999',
+      owner: { email: 'owner@example.com' },
+    });
+
+    const result = await service.getPublic('maria-silva');
+
+    expect(JSON.parse(JSON.stringify(result))).not.toHaveProperty('phone');
+    expect(JSON.parse(JSON.stringify(result))).not.toHaveProperty('email');
   });
 
   it('falls back to the base slug with the same public filters', async () => {
