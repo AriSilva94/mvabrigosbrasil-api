@@ -140,7 +140,7 @@ export class VolunteersService {
     }
   }
 
-  async getPublic(slug: string) {
+  async getPublic(slug: string, includeContacts = false) {
     const lookupSlug = slug?.trim();
     if (!lookupSlug) {
       throw new NotFoundException({ error: 'Voluntário não encontrado' });
@@ -182,7 +182,10 @@ export class VolunteersService {
       throw new NotFoundException({ error: 'Voluntário não encontrado' });
     }
 
-    return mapPublicVolunteerProfile(row);
+    const profile = mapPublicVolunteerProfile(row);
+    return includeContacts
+      ? profile
+      : { ...profile, phone: undefined, email: undefined };
   }
 
   private findPublicBySlug(slug: string): Promise<PublicVolunteer | null> {

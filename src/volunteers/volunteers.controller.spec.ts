@@ -142,7 +142,18 @@ describe('VolunteersController', () => {
       .expect(200, { id: 'volunteer-1' });
 
     expect(service.listPublic).toHaveBeenCalledTimes(1);
-    expect(service.getPublic).toHaveBeenCalledWith('maria-silva');
+    expect(service.getPublic).toHaveBeenCalledWith('maria-silva', true);
+  });
+
+  it('asks for a profile without contacts when anonymous', async () => {
+    currentClaims = undefined;
+    service.getPublic.mockResolvedValue({ id: 'volunteer-1' });
+
+    await request(app.getHttpServer() as Parameters<typeof request>[0])
+      .get('/volunteers/maria-silva')
+      .expect(200);
+
+    expect(service.getPublic).toHaveBeenCalledWith('maria-silva', false);
   });
 
   it('marks both public handlers as public', () => {
